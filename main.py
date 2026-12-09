@@ -21,6 +21,7 @@ def run_cli_session(config: AppConfig, demo: bool = False, cycles: int | None = 
         teacher_name=config.teacher_name,
         late_threshold_minutes=config.late_threshold_minutes,
         roster_path=roster if roster.exists() else None,
+        roster_sheet=config.roster_sheet or None,
     )
     qa = AcademicQAAssistant(config)
     client = MockShadClient() if demo else PlaywrightShadClient(config)

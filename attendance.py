@@ -80,6 +80,7 @@ class AttendanceTracker:
         teacher_name: str,
         late_threshold_minutes: int = 10,
         roster_path: str | Path | None = None,
+        roster_sheet: str | None = None,
     ) -> None:
         self.class_name = class_name
         self.subject_name = subject_name
@@ -92,15 +93,25 @@ class AttendanceTracker:
         self.qa_logs: list[QALogEntry] = []
 
         if roster_path:
-            self.load_roster(Path(roster_path))
+            self.load_roster(Path(roster_path), sheet_name=roster_sheet)
 
-    def load_roster(self, path: Path) -> int:
-        """بارگذاری لیست رسمی دانش‌آموزان از فایل اکسل (در صورت وجود)."""
+    def load_roster(self, path: Path, sheet_name: str | None = None) -> int:
+        """بارگذاری لیست رسمی دانش‌آموزان از فایل و برگه انتخاب‌شده اکسل."""
         if not path.exists():
             return 0
 
         wb = openpyxl.load_workbook(path, data_only=True)
         ws = wb.active
+        if sheet_name:
+            if sheet_name in wb.sheetnames:
+                ws = wb[sheet_name]
+            else:
+                norm_digits = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+                target = normalize_persian_name(sheet_name).translate(norm_digits)
+                for sname in wb.sheetnames:
+                    if normalize_persian_name(sname).translate(norm_digits) == target:
+                        ws = wb[sname]
+                        break
         loaded = 0
         for row_idx, row in enumerate(ws.iter_rows(values_only=True), start=1):
             if row_idx == 1:
@@ -402,3 +413,26 @@ class AttendanceTracker:
 
         wb.save(file_path)
         return file_path
+
+
+def list_available_rosters(data_dir: Path) -> list[dict[str, str]]:
+    """شناسایی تمام فایل‌های اکسل و برگه‌های کلاس در پوشه data."""
+    rosters: list[dict[str, str]] = []
+    if not data_dir.exists():
+        return rosters
+    for xlsx_path in sorted(data_dir.glob("*.xlsx")):
+        try:
+            wb = openpyxl.load_workbook(xlsx_path, read_only=True)
+            for sheet in wb.sheetnames:
+                rosters.append(
+                    {
+                        "id": f"data/{xlsx_path.name}::{sheet}",
+                        "path": f"data/{xlsx_path.name}",
+                        "sheet": sheet,
+                        "label": f"{xlsx_path.name}  ←  {sheet}",
+                    }
+                )
+            wb.close()
+        except Exception:
+            continue
+    return rosters

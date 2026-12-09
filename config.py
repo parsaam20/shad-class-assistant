@@ -26,6 +26,7 @@ class AppConfig:
 
     late_threshold_minutes: int = 10
     roster_path: str = "data/students_roster.xlsx"
+    roster_sheet: str = ""
     output_dir: str = "reports"
     poll_interval_seconds: int = 5
 
@@ -71,6 +72,7 @@ class AppConfig:
             teacher_name=os.getenv("TEACHER_NAME", "دبیر محترم"),
             late_threshold_minutes=int(os.getenv("LATE_THRESHOLD_MINUTES", "10")),
             roster_path=os.getenv("ROSTER_PATH", "data/students_roster.xlsx"),
+            roster_sheet=os.getenv("ROSTER_SHEET", "").strip(),
             output_dir=os.getenv("OUTPUT_DIR", "reports"),
             poll_interval_seconds=int(os.getenv("POLL_INTERVAL_SECONDS", "5")),
             auto_reply_enabled=_str_to_bool(os.getenv("AUTO_REPLY_ENABLED"), True),
@@ -96,6 +98,7 @@ class AppConfig:
             f"TEACHER_NAME={self.teacher_name}",
             f"LATE_THRESHOLD_MINUTES={self.late_threshold_minutes}",
             f"ROSTER_PATH={self.roster_path}",
+            f"ROSTER_SHEET={self.roster_sheet}",
             f"OUTPUT_DIR={self.output_dir}",
             f"POLL_INTERVAL_SECONDS={self.poll_interval_seconds}",
             f"AUTO_REPLY_ENABLED={'true' if self.auto_reply_enabled else 'false'}",

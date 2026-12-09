@@ -76,5 +76,29 @@ class TestShadAssistant(unittest.TestCase):
         self.assertTrue(len(acad.answer) > 0)
 
 
+
+    def test_ten_class_sheets_selection(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            roster_file = tmp_path / "students_roster.xlsx"
+            wb = openpyxl.Workbook()
+            for i in range(1, 11):
+                ws = wb.active if i == 1 else wb.create_sheet()
+                ws.title = f"کلاس {i}"
+                ws.append(["کد", "نام"])
+                ws.append([f"{i}01", f"دانش‌آموز کلاس {i}"])
+            wb.save(roster_file)
+
+            tracker = AttendanceTracker(
+                class_name="کلاس ۷",
+                subject_name="ریاضی",
+                teacher_name="استاد رضایی",
+                roster_path=roster_file,
+                roster_sheet="کلاس ۷",
+            )
+            self.assertEqual(len(tracker.students), 1)
+            self.assertIn("دانش‌آموز کلاس 7", [s.full_name for s in tracker.students.values()])
+
+
 if __name__ == "__main__":
     unittest.main()

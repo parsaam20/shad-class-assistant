@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import quote, urlparse
 
 from academic_qa import AcademicQAAssistant
-from attendance import AttendanceTracker, QALogEntry, format_time
+from attendance import AttendanceTracker, QALogEntry, format_time, list_available_rosters
 from config import BASE_DIR, AppConfig
 from shad_client import MockShadClient, PlaywrightShadClient
 
@@ -38,6 +38,7 @@ class ClassSessionManager:
             teacher_name=self.config.teacher_name,
             late_threshold_minutes=self.config.late_threshold_minutes,
             roster_path=roster if roster.exists() else None,
+            roster_sheet=self.config.roster_sheet or None,
         )
 
     def set_auto_reply(self, enabled: bool) -> dict:
@@ -163,6 +164,7 @@ class ClassSessionManager:
                 "students": students,
                 "qa_logs": qa_logs,
                 "last_excel": self.last_excel_path.name if self.last_excel_path else None,
+                "rosters": list_available_rosters(BASE_DIR / "data"),
                 "config": {
                     "class_name": self.config.class_name,
                     "subject_name": self.config.subject_name,
@@ -170,6 +172,8 @@ class ClassSessionManager:
                     "teacher_name": self.config.teacher_name,
                     "late_threshold_minutes": self.config.late_threshold_minutes,
                     "llm_provider": self.config.llm_provider,
+                    "roster_path": self.config.roster_path,
+                    "roster_sheet": self.config.roster_sheet,
                 },
             }
 
@@ -271,6 +275,9 @@ HTML_PAGE = """<!DOCTYPE html>
           <option value="offline">آفلاین (تستی)</option>
         </select>
       </div>
+      <div><label class="field-lbl">انتخاب کلاس (از ۱۰ کلاس / فایل‌های اکسل)</label>
+        <select id="cfgRoster"></select>
+      </div>
     </div>
     <div style="margin-top:12px;"><button class="btn-secondary" onclick="saveConfig()">ذخیره تنظیمات</button></div>
   </section>
@@ -317,6 +324,13 @@ async function refresh() {
     document.getElementById('cfgTeacher').value = data.config.teacher_name;
     document.getElementById('cfgLate').value = data.config.late_threshold_minutes;
     document.getElementById('cfgProvider').value = data.config.llm_provider;
+    const rosterSel = document.getElementById('cfgRoster');
+    rosterSel.innerHTML = (data.rosters || []).map(r =>
+      `<option value="${r.id}">${r.label}</option>`
+    ).join('');
+    const currentId = data.config.roster_path + '::' + (data.config.roster_sheet || '');
+    const match = (data.rosters || []).find(r => r.id === currentId || r.path === data.config.roster_path);
+    if (match) rosterSel.value = match.id;
     configLoaded = true;
   }
 
@@ -354,7 +368,8 @@ async function saveConfig() {
       grade_level: document.getElementById('cfgGrade').value,
       teacher_name: document.getElementById('cfgTeacher').value,
       late_threshold_minutes: Number(document.getElementById('cfgLate').value),
-      llm_provider: document.getElementById('cfgProvider').value
+      llm_provider: document.getElementById('cfgProvider').value,
+      roster_selection: document.getElementById('cfgRoster').value
     })
   });
   alert('تنظیمات ذخیره شد.');
@@ -431,6 +446,11 @@ def run_dashboard(config: AppConfig, open_browser: bool = True) -> None:
                 config.teacher_name = data.get("teacher_name", config.teacher_name)
                 config.late_threshold_minutes = int(data.get("late_threshold_minutes", config.late_threshold_minutes))
                 config.llm_provider = data.get("llm_provider", config.llm_provider)
+                roster_sel = data.get("roster_selection", "")
+                if "::" in roster_sel:
+                    r_path, r_sheet = roster_sel.split("::", 1)
+                    config.roster_path = r_path
+                    config.roster_sheet = r_sheet
                 config.save_to_env()
                 self._send_json({"ok": True})
             else:
