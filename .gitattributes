@@ -1,0 +1,19 @@
+# نرمال‌سازی پایان خطوط
+* text=auto
+
+# اسکریپت شل حتماً با LF بماند تا در مک/لینوکس اجرا شود
+*.sh   text eol=lf
+*.py   text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+*.cfg  text eol=lf
+.env.example text eol=lf
+
+# فایل batch ویندوز با CRLF
+*.bat  text eol=crlf
+
+# فایل‌های باینری
+*.xlsx binary
+*.png  binary
+*.jpg  binary
+*.gif  binary

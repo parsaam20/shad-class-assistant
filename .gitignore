@@ -1,0 +1,25 @@
+# ---- تنظیمات و کلیدهای محرمانه (هرگز کامیت نشود) ----
+.env
+.shad_session/
+.shad_session
+
+# ---- گزارش‌های تولیدشده ----
+reports/
+*.xlsx.tmp
+
+# ---- محیط پایتون ----
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ---- فایل‌های سیستمی و ادیتور ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
