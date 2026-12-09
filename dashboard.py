@@ -8,7 +8,7 @@ import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 from academic_qa import AcademicQAAssistant
 from attendance import AttendanceTracker, QALogEntry, format_time
@@ -397,7 +397,11 @@ def run_dashboard(config: AppConfig, open_browser: bool = True) -> None:
                 data = manager.last_excel_path.read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                self.send_header("Content-Disposition", f'attachment; filename="{manager.last_excel_path.name}"')
+                encoded_name = quote(manager.last_excel_path.name, safe="")
+                self.send_header(
+                    "Content-Disposition",
+                    f"attachment; filename=\"attendance_report.xlsx\"; filename*=UTF-8''{encoded_name}",
+                )
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
