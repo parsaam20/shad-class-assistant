@@ -1,4 +1,4 @@
-/* دفتر کلاس — پنل دبیر (میزبان ویندوز). ظاهر مطابق نسخهٔ وب؛ بک‌اند محلی + پل میزبان. */
+/* دستیار هوشمند مدیریت کلاس شاد — پنل دبیر (میزبان ویندوز). ظاهر مطابق نسخهٔ وب؛ بک‌اند محلی + پل میزبان. */
 (() => {
   "use strict";
   const core = window.ClassCore;
@@ -49,7 +49,7 @@
   function native(op, args = {}) {
     return new Promise((res, rej) => {
       const id = ++nextReq;
-      if (!window.chrome?.webview && !window.ShadHost?.request) return rej(new Error("این صفحه را در برنامهٔ دفتر کلاس باز کنید."));
+      if (!window.chrome?.webview && !window.ShadHost?.request) return rej(new Error("این صفحه را در برنامهٔ دستیار هوشمند مدیریت کلاس شاد باز کنید."));
       const t = setTimeout(() => { pending.delete(id); rej(new Error("پاسخی از میزبان نیامد.")); }, 120000);
       pending.set(id, { res, rej, t });
       const msg = { id, op, args };
@@ -496,7 +496,7 @@
   const state = { teacher: null, classroom: null, classId: 0, page: "overview", lesson: null, questionTab: "queue", questions: null, aiAnswers: null, answers: null, offset: 0, history: null, filter: "", query: "", visible: 20, selected: [], shad: null, shadBrowser: "chrome" };
   let modalWork, modalBusy = false, toastTimer, polling = false;
   const icon = (m) => `<span class="icon" aria-hidden="true">${m}</span>`;
-  const brand = (mode) => `<div class="brand"><span class="brand-mark" aria-hidden="true"></span><span><strong>دفتر کلاس</strong><small>${mode}</small></span></div>`;
+  const brand = (mode) => `<div class="brand"><span class="brand-mark" aria-hidden="true"></span><span><strong>دستیار هوشمند مدیریت کلاس شاد</strong><small>${mode}</small></span></div>`;
   const guide = (style = "btn") => `<a class="${style}" href="#" data-action="guide">${icon("ⓘ")} راهنما</a>`;
   const course = (cl) => [cl.subject, cl.grade ? "پایهٔ " + cl.grade : ""].filter(Boolean).join(" / ");
   const classApi = () => "/api/classes/" + state.classId;
@@ -877,6 +877,6 @@
     } catch (e) { shadState.message = e.message; } finally { polling = false; }
   }
 
-  async function boot() { try { await loadTeacher(); setInterval(countdowns, 1000); setInterval(poll, 20000); } catch (error) { app.innerHTML = authShell("دفتر کلاس", esc(error.message), '<a class="btn primary" href="">تلاش دوباره</a>'); } }
+  async function boot() { try { await loadTeacher(); setInterval(countdowns, 1000); setInterval(poll, 20000); } catch (error) { app.innerHTML = authShell("دستیار هوشمند مدیریت کلاس شاد", esc(error.message), '<a class="btn primary" href="">تلاش دوباره</a>'); } }
   boot();
 })();

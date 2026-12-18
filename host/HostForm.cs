@@ -32,13 +32,13 @@ namespace DaftarKelas
 
         public HostForm()
         {
-            Text = "دفتر کلاس"; Width = 1280; Height = 860; StartPosition = FormStartPosition.CenterScreen;
+            Text = "دستیار هوشمند مدیریت کلاس شاد"; Width = 1280; Height = 860; StartPosition = FormStartPosition.CenterScreen;
             RightToLeft = RightToLeft.Yes;
             tabPanel = MakeTab("برنامه", true);
             tabShad = MakeTab("شاد", false);
             tabPanel.Click += (s, e) => ShowView(false);
             tabShad.Click += (s, e) => ShowView(true);
-            titleLabel = new ToolStripLabel("دفتر کلاس") { ForeColor = Color.White, Font = new Font("Segoe UI", 12.5F, FontStyle.Bold), BackColor = Color.Transparent, Alignment = ToolStripItemAlignment.Left, AutoSize = true };
+            titleLabel = new ToolStripLabel("دستیار هوشمند مدیریت کلاس شاد") { ForeColor = Color.White, Font = new Font("Segoe UI", 12.5F, FontStyle.Bold), BackColor = Color.Transparent, Alignment = ToolStripItemAlignment.Left, AutoSize = true };
             toolbar.Items.Add(tabPanel);
             toolbar.Items.Add(tabShad);
             toolbar.Items.Add(titleLabel);
@@ -207,7 +207,7 @@ namespace DaftarKelas
                     case "report": { string path = BuildReport(args); return (true, JsonSerializer.Serialize(new { path }), null); }
                     case "saveDebug": { string name = GetStr(args, "name"); if (string.IsNullOrEmpty(name)) name = "debug"; string html = args.TryGetProperty("html", out var h) && h.ValueKind == JsonValueKind.String ? h.GetString() : ""; var dir = Path.Combine(AppContext.BaseDirectory, "data"); Directory.CreateDirectory(dir); File.WriteAllText(Path.Combine(dir, name + ".html"), html ?? ""); return (true, "true", null); }
                     case "keepAwake": { bool act = args.TryGetProperty("active", out var x) && x.GetBoolean(); SetAwake(act); return (true, "true", null); }
-                    case "hint": BeginInvoke(new Action(() => Text = "دفتر کلاس — " + GetStr(args, "text"))); return (true, "true", null);
+                    case "hint": BeginInvoke(new Action(() => Text = "دستیار هوشمند مدیریت کلاس شاد — " + GetStr(args, "text"))); return (true, "true", null);
                     default: return (false, null, "عملیات ناشناخته: " + op);
                 }
             }
@@ -374,7 +374,7 @@ namespace DaftarKelas
 
             sum.Range("B2:E2").Merge();
             var titleCell = sum.Cell("B2");
-            titleCell.Value = "دفتر کلاس — گزارش جلسه";
+            titleCell.Value = "دستیار هوشمند مدیریت کلاس شاد — گزارش جلسه";
             titleCell.Style.Font.SetBold().Font.SetFontSize(16).Font.FontColor = XLColor.White;
             titleCell.Style.Fill.SetBackgroundColor(brand);
             titleCell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
